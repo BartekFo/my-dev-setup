@@ -2,7 +2,7 @@
   "respectGitignore": true,
   "cleanupPeriodDays": 20,
   "env": {
-    "CLAUDE_CODE_DISABLE_1M_CONTEXT": "1"
+    "AGENT_BROWSER_IDLE_TIMEOUT_MS": "1800000"
   },
   "attribution": {
     "commit": "",
@@ -27,16 +27,7 @@
       "Bash(fd:*)",
       "Bash(rg:*)",
       "Bash(ls:*)",
-      "Bash(rm /tmp/pr-description.md)",
-      "mcp__serena__find_file",
-      "mcp__serena__search_for_pattern",
-      "mcp__serena__get_symbols_overview",
-      "mcp__serena__list_dir",
-      "mcp__serena__find_symbol",
-      "mcp__serena__read_memory",
-      "mcp__figma__get_design_context",
-      "mcp__figma__get_screenshot",
-      "mcp__serena__think_about_collected_information"
+      "Bash(rm /tmp/pr-description.md)"
     ],
     "deny": [
       "Read(./.env)",
@@ -45,7 +36,12 @@
       "Read(./secrets/**)",
       "Read(~/.aws/credentials)",
       "Read(~/.kube/config)",
-      "Read(~/.ssh/**)"
+      "Read(~/.ssh/**)",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "DesignSync",
+      "RemoteTrigger"
     ],
     "ask": [
       "Bash(gh pr merge:*)",
@@ -60,7 +56,9 @@
     ],
     "defaultMode": "auto"
   },
-  "model": "claude-fable-5[1m]",
+  "skillOverrides": {
+    "write-a-skill": "off"
+  },
   "hooks": {
     "PostToolUseFailure": [
       {
@@ -75,7 +73,7 @@
     ],
     "SessionStart": [
       {
-        "matcher": "*",
+        "matcher": "^(startup|resume|clear|compact|fork)$",
         "hooks": [
           {
             "type": "command",
@@ -86,20 +84,18 @@
       }
     ]
   },
+  "disableWorkflows": true,
   "statusLine": {
     "type": "command",
     "command": "/Users/bartosz.f/.claude/statusline.sh"
   },
   "enabledPlugins": {
     "caveman@caveman": true,
-    "code-simplifier@claude-plugins-official": true,
-    "commit-commands@claude-plugins-official": true,
-    "context7@claude-plugins-official": true,
-    "feature-dev@claude-plugins-official": true,
-    "figma@claude-plugins-official": true,
-    "frontend-design@claude-plugins-official": true,
-    "superpowers@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true
+    "code-simplifier@claude-plugins-official": false,
+    "typescript-lsp@claude-plugins-official": false,
+    "diagram-design@diagram-design": true,
+    "agent-skills@addy-agent-skills": true,
+    "mattpocock-skills@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -107,22 +103,45 @@
         "source": "github",
         "repo": "JuliusBrussee/caveman"
       }
+    },
+    "chrome-devtools-plugins": {
+      "source": {
+        "source": "github",
+        "repo": "ChromeDevTools/chrome-devtools-mcp"
+      }
+    },
+    "diagram-design": {
+      "source": {
+        "source": "github",
+        "repo": "cathrynlavery/diagram-design"
+      }
+    },
+    "addy-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "addyosmani/agent-skills"
+      }
     }
   },
+  "outputStyle": "Concise",
   "viewMode": "verbose",
   "language": "Polish",
-  "spinnerTipsEnabled": false,
+  "spinnerTipsEnabled": true,
   "alwaysThinkingEnabled": true,
-  "effortLevel": "xhigh",
+  "effortLevel": "medium",
   "awaySummaryEnabled": true,
   "autoUpdatesChannel": "latest",
   "tui": "fullscreen",
+  "autoMemoryEnabled": false,
   "skipDangerousModePermissionPrompt": true,
   "skipWorkflowUsageWarning": true,
   "theme": "dark",
   "editorMode": "normal",
   "preferredNotifChannel": "auto",
+  "autoContinueAtUsageLimit": false,
   "showTurnDuration": true,
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true,
   "version": "1.0",
   "vision": "1"

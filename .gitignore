@@ -47,3 +47,6 @@ zed/conversations/
 zed/prompts/
 .claude/statusline/
 .claude/statusline_command.py
+
+# Cloud-synced skills
+.agents/skills/synced/

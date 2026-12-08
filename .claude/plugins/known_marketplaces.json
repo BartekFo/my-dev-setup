@@ -5,7 +5,7 @@
       "repo": "anthropics/claude-plugins-official"
     },
     "installLocation": "/Users/bartosz.f/.claude/plugins/marketplaces/claude-plugins-official",
-    "lastUpdated": "2026-07-08T09:04:36.130Z"
+    "lastUpdated": "2026-12-08T10:28:08.348Z"
   },
   "claude-code-plugins": {
     "source": {
@@ -13,7 +13,7 @@
       "repo": "anthropics/claude-code"
     },
     "installLocation": "/Users/bartosz.f/.claude/plugins/marketplaces/claude-code-plugins",
-    "lastUpdated": "2026-07-08T09:04:35.954Z"
+    "lastUpdated": "2026-12-08T10:28:12.652Z"
   },
   "ast-grep-marketplace": {
     "source": {
@@ -29,6 +29,30 @@
       "repo": "JuliusBrussee/caveman"
     },
     "installLocation": "/Users/bartosz.f/.claude/plugins/marketplaces/caveman",
-    "lastUpdated": "2026-04-14T09:43:48.020Z"
+    "lastUpdated": "2026-11-28T12:45:59.816Z"
+  },
+  "chrome-devtools-plugins": {
+    "source": {
+      "source": "github",
+      "repo": "ChromeDevTools/chrome-devtools-mcp"
+    },
+    "installLocation": "/Users/bartosz.f/.claude/plugins/marketplaces/chrome-devtools-plugins",
+    "lastUpdated": "2026-08-17T11:35:12.692Z"
+  },
+  "diagram-design": {
+    "source": {
+      "source": "github",
+      "repo": "cathrynlavery/diagram-design"
+    },
+    "installLocation": "/Users/bartosz.f/.claude/plugins/marketplaces/diagram-design",
+    "lastUpdated": "2026-11-28T12:35:59.710Z"
+  },
+  "addy-agent-skills": {
+    "source": {
+      "source": "github",
+      "repo": "addyosmani/agent-skills"
+    },
+    "installLocation": "/Users/bartosz.f/.claude/plugins/marketplaces/addy-agent-skills",
+    "lastUpdated": "2026-11-07T12:10:27.986Z"
   }
 }

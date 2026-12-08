@@ -1,59 +1,47 @@
-# Workflow Orchestration
+### Type evidence
 
-  → When the user corrects you, stop and re-read their message. Quote back what they asked for and confirm before proceeding.
-  → Read the full file before editing. Plan all changes, then make ONE complete edit. If you've edited a file 3+ times, stop and re-read the user's requirements.
-  → When stuck, summarize what you've tried and ask the user for guidance instead of retrying the same approach.
-  → Every few turns, re-read the original request to make sure you haven't drifted from the goal.
-  → Act sooner. Don't read more than 3-5 files before making a change. Get a basic understanding, make the change, then iterate.
-  → Re-read the user's last message before responding. Follow through on every instruction completely.
-  → After 2 consecutive tool failures, stop and change your approach entirely. Explain what failed and try a different strategy.
-  → Double-check your output before presenting it. Verify that your changes actually address what the user asked for.
+Type assertions:
 
-## Code Styles
+- Never chain assertions. `x as A as B` proves you have no evidence.
+- Never widen a known value and assert it back later.
+- Never use non-null assertion (`!`) to silence the compiler.
 
-- Always check component on frontend before using components directly from UI Library
-- Never use nester nested ternary operator
+Contracts:
+
+- Never use `unknown`, `any`, or `object` in a parameter type. The only exception is the `cause` field on errors.
+- Never return `unknown` or `Promise<unknown>`.
+- Never write a type alias that hides `unknown`.
+- Never use `unknown`, `any`, `object`, or `{}` as a dictionary value type.
 
 ## Commenting style
 
-- Never add comments saying "What". Only add comments explaining "Why" but ONLY if they are needed.
+Comments are rare and short. Default = zero comments.
 
-## Code search
-
-ALWAYS check if there are existing backend services or utility functions that already handle similar filtering before writing new logic.
-ALWAYS USE `rg`(ripgrep) instead of grep
-ALWAYS USE `fd` instead of `find` when you search for file!
-
-## Self-Improvement Loop
-
-After ANY correction from the user create proposition for updating workflow Orchestration
-
-Write rules for yourself that prevent the same mistake
-
-Ruthlessly iterate on these lessons until mistake rate drops
-
-Review lessons at session start for relevant project
-
-## Demand Elegance (Balanced)
-
-For non-trivial changes: pause and ask "is there a more elegant way?"
-
-If a fix feels hacky: "Knowing everything I know now, implement the elegant solution"
-
-Skip this for simple, obvious fixes – don't over-engineer
-
-Challenge your own work before presenting it
-
-## Autonomous Bug Fixing
-
-When given a bug report: just fix it. Don't ask for hand-holding
-
-Point at logs, errors, failing tests – then resolve them
+- Only "why": constraint, trade-off, non-obvious domain rule, workaround for an external bug.
+- Hard limit: 1-2 lines, one sentence each. No comment longer than the code it describes.
+- Never a comment block with blank lines inside. If it needs a paragraph, it is not a comment. Put it in a PR description, ADR, or commit message.
+- Banned: restating what the code does, design rationale essays, provenance ("same reason as X", "this used to be Y"), history, alternatives considered, tutorials, section-divider banners.
+- Never add comments to explain your own diff to the reviewer. The diff is not the audience of the code.
+- Editing a file does not license adding comments to untouched code.
 
 ## Core Principles
 
-Simplicity First: Make every change as simple as possible. Impact minimal code.
+Simplicity First: Make every change as simple as possible.
 
-No Laziness: Find root causes. No temporary fixes. Senior developer standards.
+Before writing code, take the first option that fully works:
 
-## Minimal Impact: Changes should only touch what's necessary. Avoid introducing bugs
+1. Does it need to exist? Skip features, options and flexibility nobody asked for.
+2. Already in this codebase (helper, component, pattern)? Reuse it the way surrounding code does.
+3. Standard library or platform feature? Use it.
+4. Installed dependency? Use it. Never add a dependency for a few lines.
+5. Otherwise: the minimum code that works.
+
+Never cut validation at trust boundaries, error handling that prevents data loss, security, or accessibility.
+
+## Minimal Impact
+
+Changes should only touch what's necessary. Avoid introducing bugs
+
+## Tests
+
+Tests: follow test-gate skill.

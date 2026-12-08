@@ -1,11 +1,13 @@
 ---
 name: ship-ticket
+description: Ship the next ready ticket of an epic produced by /to-tickets. Implement, review on independent axes, human gate, commit. One ticket per session.
 disable-model-invocation: true
+argument-hint: "<epic: .scratch/<feature>/issues dir or parent issue ref>"
 ---
 
-# Ship Tickets
+# Ship Ticket
 
-Human-gated shipping of a ticket. The main thread **orchestrates only** — never writes code itself.
+Human-gated shipping of **one ticket per session**. The main thread **orchestrates only**: it never writes code and never reads full diffs. The ledger is the only state that crosses tickets and sessions.
 
 ## Models
 
@@ -13,73 +15,101 @@ Dispatch every subagent with an explicit model. An omitted model inherits the se
 
 | Tier       | Class                        | Dispatched for                                                               |
 | ---------- | ---------------------------- | ---------------------------------------------------------------------------- |
-| `fast`     | cheapest usable coding model | the tweak applier (3f);                                                      |
-| `standard` | mid-tier workhorse           | the implementer (default); every review axis; the walkthrough                |
+| `fast`     | cheapest usable coding model | the tweak applier (5b)                                                       |
+| `standard` | mid-tier workhorse           | the implementer (default); every review axis; the fixer                      |
 | `deep`     | most capable available       | the implementer when a ticket spans 3+ modules or turns on a design decision |
+
+## Context rules
+
+- Briefs carry paths, never pasted file contents or diffs.
+- Every subagent ends with the report below and nothing else. No diffs, no logs, no narration.
+- Reviewers never see the implementer's report. They get the ticket and the diff command only.
+- The main thread inspects changes with `git diff HEAD --stat` only.
+
+```
+status: done | blocked | findings
+files: <touched paths>
+checks: <command → pass/fail>
+findings: <max 10, each `path:line — problem → fix`, tagged hard | judgement>
+notes: <max 3 lines a later ticket needs>
+```
 
 ## Workflow
 
-### 1. Load ticket
-
-### 2. Open the ledger
-
-Use it to track the work and note important context
+### 1. Open the ledger
 
 ```
-${TMPDIR:-/tmp}/ship-ticket/<repo-name>/<batch-slug>.md
+${TMPDIR:-/tmp}/ship-ticket/<repo-name>/<epic-slug>.md
 ```
 
-`<repo-name>` is the basename of `git rev-parse --show-toplevel`, `<batch-slug>` derives from `<path>` — together they make the path reproducible, so a resumed run finds its own ledger without being told where it is.
+`<repo-name>` is the basename of `git rev-parse --show-toplevel`. `<epic-slug>` is the feature slug of the tickets dir, or the parent issue number.
 
-### 3. Loop per ticket
+If the ledger is missing, create it from the epic: one row per ticket in dependency order.
 
-#### 3a. Implement (subagent)
+```
+| NN | title | blocked by | status | base | sha | notes |
+```
 
-Use the subagents.
+`status` is one of `todo`, `in-progress`, `done`, `skipped`. Read the ledger, not the conversation, for state.
 
-Implement the work described by the user
+A row in `in-progress` means an earlier session stopped mid-ticket. Show `git status --short` to the user and ask whether to resume it or skip it.
 
-Use /tdd where possible, at pre-agreed seams. Avoid tdd for frontend components.
+### 2. Pick the ticket
 
-Run typechecking regularly, single test files regularly, and the full test suite once at the end.
+Take the first `todo` row whose blockers are all `done`. If none is left, go to step 6.
 
-#### 3b. Review + auto-fix
+The working tree must be clean (`git status --porcelain` empty). Otherwise stop and ask the user.
 
-After the subagent returns, before surfacing to the user, review by invoking the `code-review` and `simplify` skill in parallel.
+Set the row to `in-progress` and record `base` = `git rev-parse HEAD`.
 
-Run it — do not hand-roll the axis dispatches from memory.
+### 3. Implement (subagent)
 
-Collect findings from the axes that ran.
+Brief: the ticket path or issue ref, the `notes` of done rows, and the rules below. Pick the tier per **Models**.
 
-- **No findings** → skip straight to 3c.
-- **Findings exist** → fix them with subagents.
+- Implement exactly the ticket's acceptance criteria. Nothing else.
+- Use /tdd where possible, at pre-agreed seams. Avoid tdd for frontend components.
+- Run typechecking and single test files regularly, and the full test suite once at the end.
+- Do not commit.
 
-#### 3c. User code review
+On return, run `git add -N` on new untracked files so `git diff HEAD` shows them. On `blocked`, write the reason to the row's `notes` and ask the user.
 
-After review + fixes:
+### 4. Review + auto-fix
 
-- run `show-me` skill to show the user the changes made, and ask for their review.
-- Explicitly state: "Awaiting code review."
+Load the `code-review` skill (mattpocock-skills) and follow its steps 1–4 with these inputs: diff command `git diff HEAD`, commit list empty, spec = the ticket. In the same message as its two sub-agents, spawn:
 
-STOP HERE. Do not continue to next ticket. Do not auto-commit. Wait for user reply.
+- **Simplify** (`standard`): read `~/.claude/skills/simplify/SKILL.md` and apply it to `git diff HEAD`. Report only, edit nothing.
+- **Tests** (`standard`): read `~/.claude/skills/test-gate/SKILL.md`. For each test the diff adds or changes, answer the four gate questions and name every tautology form it matches. Also list acceptance criteria of the ticket with no owner test. Report only, edit nothing.
 
-#### 3d. On user response
+All four axes run in parallel, each in a fresh context. Collect their findings without reranking across axes.
 
-- **approve** → commit (3e)
-- **comments from user** → Decide whether the change is big and should go again through 3a-3c, or if it is a small tweak that can be applied directly (3g). If the user wants to reject the ticket, they can do so at this point.
+- **No hard findings** → go to 5.
+- **Hard findings** → dispatch one fixer (`standard`) with the ticket path and the hard findings verbatim. No commit. Then rerun only the axes that had hard findings, once. Do not loop further.
 
-#### 3e. Commit
+Carry every remaining finding, hard or judgement, to step 5.
 
-Run `commit` skill.
+### 5. Human gate
 
-Never use `--no-verify`. If pre-commit hook fails, surface the error to user, do NOT amend, do NOT bypass.
+Run the `show-me` skill on the changes, list the remaining findings per axis, and state: "Awaiting code review."
 
-#### 3f. Tweak (fast path)
+STOP HERE. Do not auto-commit. Wait for the user's reply.
 
-Dispatch one `fast`-tier subagent with the instruction verbatim, the paths it may touch, and the brief: apply exactly this, change nothing else, no commit. On return, run only the targeted checks — the test file covering the touched code, plus typecheck — never the full suite. Then go straight back to 3c.
+#### 5a. On user response
 
-### 4. Done
+- **approve** → read and follow `~/.claude/skills/commit/SKILL.md`. Never use `--no-verify`. If a pre-commit hook fails, surface the error, do NOT amend, do NOT bypass. Set the row to `done`, record `sha`, and write `notes` that later tickets need.
+- **big change** → back to 3 with the user's comments added to the brief.
+- **small tweak** → 5b.
+- **reject** → set the row to `skipped` with the reason. Leave the working tree for the user.
 
-After the last ticket, read the ledger and report: committed N, skipped M, paused or aborted at K. Mention any uncommitted changes left in the working tree.
+#### 5b. Tweak (fast path)
 
-Then delete the batch ledger — git history is the record now.
+Dispatch one `fast` subagent with the instruction verbatim, the paths it may touch, and the brief: apply exactly this, change nothing else, no commit. On return, run only the test file covering the touched code, plus typecheck. Then back to 5.
+
+#### 5c. End the session
+
+After `done` or `skipped`, name the next frontier ticket and tell the user: "Run /clear, then /ship-ticket <epic>." STOP. Never start the next ticket in this context.
+
+### 6. Epic done
+
+Report from the ledger: committed N, skipped M, with the skip reasons. Mention any uncommitted changes in the working tree.
+
+Then delete the ledger — git history is the record now.
