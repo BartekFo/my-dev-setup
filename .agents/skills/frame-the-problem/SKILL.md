@@ -36,7 +36,9 @@ When an input is too long to read inline (a Google Doc, an RFC page), extract it
 
 ## 1. WHY
 
-Show:
+**Walkthrough first.** The story is a wall of text; the user must not need to read it to follow you. Tell it as one concrete example: named people, a timeline or a table of who sees what and when. No AC numbers, no copy, no file names. Mark what exists today and what is new. Ask what is unclear, answer it, then ask the user to state the WHY in their own words, in 2-3 sentences. Stop.
+
+After the user's WHY, show yours:
 
 - **Problem**: whose pain, and what happens today.
 - **Actors**: who uses the result.
@@ -44,9 +46,11 @@ Show:
 - **Success measure**: how we know it works.
 - **Non-goals** and **constraints** (deadline, compliance, platform).
 
-Then ask the user to restate the WHY in their own words, in 2-3 sentences. Compare it with the sources and name each gap. Gate.
+Compare the user's WHY with the sources and name each gap. Gate.
 
 ## 2. WHAT
+
+**UI parity.** When a story must match an existing screen, trace each requested field and state through the rendering component, its data source and existing tests. Check conditional labels, calculations, empty values and visibility by role or stage. Before the gate, show each mismatch or evidence gap with file and line references. Separate product decisions from implementation choices. Record the agreed behavior in WHAT and the decision log.
 
 Show only the views that apply. Use `diff` against the current state when the shape already exists.
 
@@ -76,6 +80,10 @@ Gate.
 
 ## 4. PLAN
 
+For both paths, give each plan row a `kind`. Use `implementation` for repository changes, including automated tests, and `verification` for checks that deliver only a report. Specify what to verify, the dependencies and the evidence to record for each verification row. Map feature criteria to the implementation that delivers them even when a later row verifies them.
+
+When the stack targets a confirmed story branch, set `baseBranch` in the brief frontmatter to its short name without the remote prefix. Omit the field for the remote default. If the branch is created during handoff, update the brief before passing it to /factory.
+
 **No tickets yet.** Cut ordered vertical slices:
 
 - each slice is a complete path through every layer it needs, verifiable alone, and fits one fresh context window;
@@ -103,6 +111,7 @@ Set `status: done` in `brief.md`. Print its path and the next step:
 ---
 source: [<input refs>]
 repos: [{ name: <repo>, sha: <trunk sha> }]
+baseBranch: <short branch name> # omit for the remote default
 status: why | what | how | plan | done
 ---
 
@@ -121,6 +130,9 @@ status: why | what | how | plan | done
 
 ## Plan
 <!-- confirmed: <date> -->
+
+| Ticket or slice | kind | blocked-by | Deliverable | AC | Verification |
+|---|---|---|---|---|---|
 
 ## Open questions
 ```

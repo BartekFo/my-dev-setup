@@ -1,12 +1,12 @@
 ---
 name: factory
-description: Turn a user story with existing tickets, or a list of tickets, into a GitHub stacked PR (gh stack), one reviewed layer per ticket.
+description: Turn a user story with existing tickets, or a list of tickets, into a GitHub stacked PR (gh stack), one reviewed layer per implementation ticket and a report per verification ticket.
 disable-model-invocation: true
 ---
 
 # Factory
 
-Autonomous shipping of one story as a **GitHub stacked PR**, one layer per ticket, managed with the `gh stack` extension. The human gate is the PR review before merge, not the session. The main thread main task is to orchestrate: most of the times it dont writes code. The ledger is the only state; after any compaction, re-read it before the next action.
+Autonomous shipping of one story as a **GitHub stacked PR**, one layer per implementation ticket, managed with the `gh stack` extension. The human gate is the PR review before merge, not the session. The main thread main task is to orchestrate: most of the times it dont writes code. The ledger is the only state; after any compaction, re-read it before the next action.
 
 ## Models
 
@@ -50,13 +50,12 @@ The input is a story with tickets, or a list of tickets and technical spec. Read
 
 Stop and ask when an imported ticket has no testable acceptance criteria. For any other gap, pick the option the plan, the tickets, and the codebase support best and record it as an assumption.
 
-The working tree must be clean. Fetch, and set `trunk` = the remote default branch (`git symbolic-ref refs/remotes/origin/HEAD`).
+Start with a clean tree and run `git fetch --prune origin`. Resolve `trunk` from the brief's `baseBranch` when present. Only when absent, use `git symbolic-ref --short refs/remotes/origin/HEAD` and strip the leading `origin/`. Validate the short name with `git check-ref-format --branch "$trunk"` and resolve the commit with `git rev-parse --verify "refs/remotes/origin/$trunk^{commit}"`. If the name is invalid or the remote branch is missing, stop and report it. Record the short name and fetched SHA in the ledger. Use that base for the first layer even when another branch is checked out.
 
 Find the prepared files in `.agents/` first, else in the repository root. Stop and tell the user to run `/prepare-factory` first when one of these is missing:
 
 - `how-to-run-app.md`.
 - `coding-standards.md`.
-- `github/gh-stack` in `gh extension list`.
 
 Copy both files into the run directory.
 
@@ -66,28 +65,35 @@ Factory never creates, drafts, splits, or merges tickets. It ships only tickets 
 
 Collect the tickets: the given ticket list, or the story's tracker sub-issues, linked issues, and ticket files the story or plan points to.
 
-When the input is a story, list each story acceptance criterion that no ticket owns. When the list is not empty, stop and show it. The user adds tickets or marks the criteria out of scope.
+Read each ticket's `kind` from the plan. For older plans or standalone tickets, infer `verification` only when the deliverable is evidence alone. Repository changes, including automated tests, are `implementation`. Record inferred kinds as assumptions.
 
-Order the tickets in one linear sequence that respects every blocking edge, keeping plan order on ties. This order is the stack order. Write the ledger:
+If any row is `implementation`, check for `github/gh-stack` in `gh extension list`. If missing, stop and suggest `/prepare-factory`.
+
+When the input is a story, list each story acceptance criterion that no ticket owns. Verification alone cannot own a required product change. When the list is not empty, stop and show it. The user adds tickets or marks the criteria out of scope.
+
+Order the tickets in one linear sequence that respects every blocking edge, keeping plan order on ties. Only implementation rows form the stack. Write the ledger:
 
 ```
-| NN | title | blocked-by | status | branch | base | sha | pr | notes |
+| NN | title | kind | blocked-by | status | branch | base | sha | pr | notes |
 ```
 
-`status` is one of `todo`, `in-progress`, `done`, `draft`. `base` is the commit the layer starts from.
+`status` is one of `todo`, `in-progress`, `done`, `draft`, `blocked`. `base` is the commit the layer starts from.
 
 ### 3. Loop per ticket
 
-Take the first `todo` row whose `blocked-by` rows are all `done`, in ledger order. Run 3a–3f for it in the main checkout. Repeat until no such row remains.
+Take the first `todo` row whose `blocked-by` rows are all `done`, in ledger order. Dispatch by `kind` in the main checkout. Repeat until no eligible row remains or a stop rule fires.
+
+- **Implementation** — run 3a–3f.
+- **Verification** — set the row to `in-progress`. Verify the latest completed implementation SHA. Before the first layer, use the recorded trunk SHA. If HEAD differs, check out the target SHA detached on a clean tree and restore the original checkout after verification. Follow the ticket and the Live recipe in 3c. Record the tested SHA, each criterion's result, evidence and blockers in the ledger. Leave branch, base and PR empty. Skip layer creation, edits, commits, fixes and PR submission. Mark `done` only when all required checks pass. Otherwise mark `blocked`, stop and report the failed or inconclusive checks.
 
 #### 3a. Layer
 
 Name the branch per the repo's branch convention, else `factory/<story-slug>/<NN>-<slug>`.
 
-- First row: `gh stack init --base <trunk> <branch>`.
-- Later rows: from the top branch of the stack, `gh stack add <branch>`.
+- First implementation row: ensure the local trunk matches the recorded SHA. Create it from the fetched ref if missing, fast-forward if behind, and stop on local-only commits. Run `gh stack init --base <trunk> <branch>`.
+- Later implementation rows: from the top branch of the stack, `gh stack add <branch>`.
 
-Record `base` = `git rev-parse HEAD`. Set the row to `in-progress`.
+Record the intended parent SHA as `base` (trunk for the first layer, previous implementation SHA thereafter). Confirm the layer starts there before editing. Set the row to `in-progress`.
 
 #### 3b. Implement (subagent)
 
@@ -141,7 +147,7 @@ Record `sha` and `pr` in the row, and write `notes` that later tickets need.
 
 #### 3f. Stop rule
 
-A ticket is `draft` when hard findings or failing checks remain after the third fix round, or the implementer or the Live axis returns `blocked`. Commit what remains per 3d, keep its PR as a draft, and put the cause first in the body. Every later layer stacks on it, so stop the loop.
+After the third fix round, the main thread fixes a remaining hard finding itself when the fix is at most 5 lines in one file, commits it per 3d and reruns that axis once. A ticket is `draft` when hard findings or failing checks remain after that, or the implementer or the Live axis returns `blocked`. Commit what remains per 3d, keep its PR as a draft, and put the cause first in the body. Every later layer stacks on it, so stop the loop.
 
 Otherwise run `gh pr ready <branch>` and set the row to `done`.
 
@@ -149,9 +155,9 @@ A `gh stack` exit code other than 0 stops the run. Report the code: 9 means stac
 
 ### 4. Report
 
-From the ledger: PR URLs bottom to top with their status, every draft cause, every assumption, every `INCONCLUSIVE` Live result with its cause, and the tickets not started. Add `gh stack view --short`.
+From the ledger: PR URLs bottom to top with their status, every draft cause, every assumption, every `INCONCLUSIVE` Live result with its cause, and the tickets not started. Include verification results, tested SHAs and evidence in the final report before cleanup. Add `gh stack view --short` and merge instructions only if the run created a stack.
 
-Tell the user to merge bottom-up, or to merge the top PR to land the whole stack. GitHub rebases the remaining layers after each merge.
+For a stack with no blockers, tell the user to merge bottom-up, or to merge the top PR to land the whole stack. GitHub rebases the remaining layers after each merge.
 
 When the stack has 3 or more layers, read `~/.claude/skills/show-me/SKILL.md` and follow it. Build one overview of the stack from the ledger: layers bottom to top, what each changes, draft causes, `INCONCLUSIVE` results.
 

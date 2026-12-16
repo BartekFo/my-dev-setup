@@ -61,7 +61,11 @@
         "version": "4.2.0",
         "installedAt": "2026-08-07T07:25:55.235Z",
         "lastUpdated": "2026-11-25T15:35:21.688Z",
-        "gitCommitSha": "47c61be2d10a354f0c5cbe2b90959d24c06b16c6"
+        "gitCommitSha": "47c61be2d10a354f0c5cbe2b90959d24c06b16c6",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./"
+        }
       }
     ],
     "figma@claude-plugins-official": [
@@ -112,7 +116,11 @@
         "version": "2.6.181",
         "installedAt": "2026-08-20T12:18:01.312Z",
         "lastUpdated": "2026-11-28T12:35:59.813Z",
-        "gitCommitSha": "795eec47fd376e5dda0b9e056a49520060cd2f13"
+        "gitCommitSha": "795eec47fd376e5dda0b9e056a49520060cd2f13",
+        "entryDeclarations": {
+          "strict": true,
+          "relativeSource": "./"
+        }
       }
     ],
     "agent-skills@addy-agent-skills": [
@@ -122,7 +130,11 @@
         "version": "0.6.15",
         "installedAt": "2026-11-07T12:10:46.152Z",
         "lastUpdated": "2026-11-07T12:10:46.152Z",
-        "gitCommitSha": "301b02b12bff98e4688e6984af6556802322bbde"
+        "gitCommitSha": "301b02b12bff98e4688e6984af6556802322bbde",
+        "entryDeclarations": {
+          "strict": true,
+          "sourceIsExternal": true
+        }
       }
     ],
     "mattpocock-skills@claude-plugins-official": [

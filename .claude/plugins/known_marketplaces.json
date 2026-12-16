@@ -5,7 +5,7 @@
       "repo": "anthropics/claude-plugins-official"
     },
     "installLocation": "/Users/bartosz.f/.claude/plugins/marketplaces/claude-plugins-official",
-    "lastUpdated": "2026-12-08T10:28:08.348Z"
+    "lastUpdated": "2026-12-16T09:47:22.765Z"
   },
   "claude-code-plugins": {
     "source": {
@@ -13,7 +13,7 @@
       "repo": "anthropics/claude-code"
     },
     "installLocation": "/Users/bartosz.f/.claude/plugins/marketplaces/claude-code-plugins",
-    "lastUpdated": "2026-12-08T10:28:12.652Z"
+    "lastUpdated": "2026-12-16T09:47:26.580Z"
   },
   "ast-grep-marketplace": {
     "source": {

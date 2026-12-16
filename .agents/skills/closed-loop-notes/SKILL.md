@@ -1,76 +1,115 @@
 ---
 name: closed-loop-notes
 description: >
-  Zapisuj notatki ze spotkań tak, by "domykały pętlę" (closed-loop
-  conversations). Użyj, gdy tworzysz notatkę ze spotkania, podsumowanie,
-  action pointy lub wiadomość na Slacka z ustaleniami. Wymusza, aby każdy
-  punkt akcji miał: articulated outcome, assigned owner i agreed deadline.
+  Notatki ze spotkań, które domykają pętlę (closed-loop conversations). Użyj,
+  gdy z transkryptu lub notatek robisz podsumowanie spotkania, ustalenia,
+  action pointy albo wiadomość na Slacka, oraz gdy sprawdzasz istniejącą
+  notatkę. Każde ustalenie dostaje outcome, ownera i deadline.
 ---
 
 # Closed-loop notes
 
-Metoda dokumentowania ustaleń ze spotkań między Clients / Growth / Delivery,
-która ma **sygnalizować i udowadniać rzetelność** (jeden z 4 filarów trust
-equation). Źródło: prezentacja "Closed-loop conversations".
+Notatka po spotkaniu Clients / Growth / Delivery ma **sygnalizować i udowadniać
+rzetelność** (filar trust equation). Pisemne domknięcie chroni przed trzema
+odruchami: każdy słyszy to, co chce usłyszeć; _gorący ziemniak_ (zakładamy, że
+zrobi ktoś inny); _spotkanioza_ (rozmowy bez progresu).
 
-## Dlaczego domykamy pętlę na piśmie
-- **"Everyone hears what they want to hear"** — mózg źle radzi sobie z
-  założeniami/biasami w rozmowie ustnej.
-- **"Hot potato!"** — instynkt obrony utrudnia wzięcie pełnej odpowiedzialności.
-- **"Less meetings, more impact!"** — bez tego spotkania to kawalkada rozmów
-  bez progresu.
+## Kroki
 
-## Trzy elementy każdego zamkniętego punktu (OBOWIĄZKOWE)
-Każdy action point / ustalenie do dowiezienia MUSI mieć wszystkie trzy:
+1. **Wyciągnij ustalenia.** Z transkryptu wypisz każde ustalenie. Ustalenie i
+   action point to jedno: każde dotyczy albo czynności (ceremonii), albo
+   rzeczy (artefaktu), więc zawsze da się wskazać outcome, ownera i deadline.
+   Gotowe, gdy każda decyzja z rozmowy ma swój punkt.
+2. **Domknij triadę w każdym punkcie** według reguł niżej. Brakujący element
+   uzupełnij z transkryptu albo oznacz jako lukę.
+3. **Zamień luki na pytania** do konkretnych osób (sekcja _Luki_).
+4. **Złóż notatkę** według _Struktury_.
+5. **Zrób raport dla autora** (poza notatką): tabela luk, w której każdy punkt
+   ma status outcome / owner / deadline (✅ z rozmowy, 💡 propozycja, ❓ brak),
+   plus punkty, gdzie warto dodać milestone wcześniej. Gotowe, gdy każdy punkt
+   notatki jest w tabeli.
 
-1. **Articulated outcome** — konkretny rezultat powiązany z priorytetami, z
-   jasną definicją sukcesu. Nie "zajmę się X", tylko co dokładnie ma powstać i
-   po czym poznamy, że jest zrobione.
-2. **Assigned owner** — jedna osoba, której zadajemy pytania o ten punkt (ma
-   buy-in, mierzy progres, flaguje ryzyka wcześnie).
-3. **Agreed deadline** — konkretna data. Jeśli na spotkaniu nie ustalono daty,
-   NIE zmyślaj jej — oznacz `⏳ TBD` i wypisz jako rzecz do domknięcia.
+## Triada: reguły
 
-Przykład zamkniętego punktu:
-> "Deployed screen dla funkcjonalności X (nie design), który przejdzie UAT z
-> Jane — owner: Mark — deadline: 4 grudnia (final demo po wstępnym UAT)."
+**Outcome** — co konkretnie powstanie, po czym poznamy, że jest zrobione, i
+_po co_ (powiązanie z priorytetem: deadline projektu, brak straconego czasu,
+start pracy po powrocie). Pisz od tego, co robimy, a nie od tego, czego nie
+robimy. Zakaz zostaw na koniec zdania, jeśli komuś na nim zależało.
 
-## Kiedy domykać pętlę
-Zawsze — to dobra praktyka każdego efektywnego spotkania. Szczególnie ważne dla
-tematów high-stakes: zamykanie deala, handover, kick-off, feedback, demo,
-planning, retro oraz wszędzie tam, gdzie budujemy zaufanie (wczesne interakcje,
-trudne momenty).
+**Owner** — jedna nazwana osoba, która _drybluje piłkę_: pilnuje progresu,
+flaguje ryzyka po drodze, może przekazać zadanie dalej.
+- Zespół, firma albo „wszyscy” to nie owner. Przy 2-4 osobach wymień nazwiska
+  (do otagowania); przy większej grupie nazwij osobę odpowiedzialną za to, że
+  wszyscy wiedzą.
+- Owner jest nieznany → owner punktu to osoba, która ustali i zapisze, kto to
+  zrobi (zwykle PM/PO).
+- Spotkanie do zorganizowania → owner to osoba, która wstawi je do kalendarza.
+- Szukaj ownerów po stronie klienta, nie tylko u nas (np. kto przydziela
+  reviewerów).
 
-## Z kim domykać pętlę
-Ze wszystkimi istotnymi stakeholderami: Client, Growth, Team, Leadership.
-Zawsze zaproś ich do **pushbacku** — odpowiedź "to nie to, na co liczyliśmy"
-oznacza, że system działa (lepiej wyłapać rozjazd teraz niż za 2 miesiące).
+**Deadline** — konkretna data.
+- Data padła → wpisz ją.
+- Data nie padła → zaproponuj realistyczną, oznacz 💡 i sformułuj miękko:
+  _ambition_ / _aspiration_ / „just for our planning, a rough sense is enough”.
+  Nigdy nie przedstawiaj propozycji jako ustalonej.
+- Akcja przygotowawcza (format, szkic, setup) → rozważ milestone kilka dni
+  przed docelowym terminem, żeby nie wyszło za późno.
 
-## Jak formatować notatkę
+Przykład (przed → po):
+> _Code freeze from Dec 16. No merges to develop or master until the new year.
+> Opening PRs and merging into beta branches is fine._
+>
+> → **Dec 16 – Jan 4: MasterBorn opens PRs and merges into beta branches only**
+> (develop/master frozen), so The Atlantic can review everything after the
+> break. Owner: Bartek Fórmanowski.
 
-### Struktura
+> → **Holiday changelog doc**, linked here and updated with every change during
+> the break, so you can start reviewing on day one. Bartek Fórmanowski shares
+> the format by Dec 18 and has it final by Jan 4.
+
+## Luki
+
+Każdy ❓ albo 💡 zamień na krótkie pytanie do konkretnej osoby, w tonie
+planowania, nie rozliczania: „By the way, Anthony, do you expect reviewer
+allocation to happen the same day?”. Proces, który już działa płynnie, nie
+wymaga dopisywania triady na siłę (żeby nie wyglądało na rządzenie się) —
+wtedy zostaw go w notatce bez zmian i oznacz w raporcie dla autora, niech
+autor zdecyduje.
+
+## Struktura
+
 1. Nagłówek: temat + data + uczestnicy.
-2. (opcjonalnie) Link do tablicy / materiałów (placeholder `<WKLEJ_LINK_TU>`).
-3. **Po co się spotkaliśmy** — 1-3 zdania kontekstu.
-4. **Co ustaliliśmy** — decyzje (bullet points).
-5. **Otwarte (do domknięcia)** — kwestie nierozstrzygnięte, w tym action pointy
-   bez ustalonego deadline'u.
-6. **Action pointy** — każdy w formacie `Outcome — Owner — Deadline`.
-7. Zdanie zamykające zapraszające do pushbacku.
+2. (opcjonalnie) Link do tablicy / materiałów (`<WKLEJ_LINK_TU>`).
+3. **Po co się spotkaliśmy** — 1-3 zdania.
+4. (opcjonalnie) **Gdzie jesteśmy** — status, fakty bez akcji.
+5. **Ustalenia** — każdy punkt: outcome (z „po co”) — owner — deadline.
+6. **Pytania otwarte** — luki jako pytania do otagowanych osób.
+7. Zamknięcie: otaguj 1-2 kluczowe osoby po imieniu i poproś o pushback, np.
+   „@Deb @Anthony, this is my paraphrase — please shout if you don't recognize
+   yourself in what I wrote.” Prośba do konkretnej osoby działa; ogólne
+   „anyone” rozmywa odpowiedzialność.
 
 ### Wariant Slack
-Formatowanie Slacka: `*pogrubienie*`, `_kursywa_`, punktory `•`, bez nagłówków
-markdown (`#`). Zwięźle i skanowalnie.
+`*pogrubienie*`, `_kursywa_`, punktory `•`, bez nagłówków `#`. Zwięźle,
+skanowalnie, osoby jako `@imię`.
+
+### Wariant follow-up na priv
+Gdy notatka kanałowa już poszła, a triada ma luki: krótka wiadomość do 1-2
+kluczowych osób po stronie klienta, np. „Trying to tidy up in my head who does
+what and by when (aspirationally) — does this match your understanding?”, a pod
+nią same ustalenia z triadą.
 
 ### Wariant log.md (TNN master-log w tym folderze)
-Jeśli notatka trafia do `log.md`, użyj formatu master-loga: wpis na górze,
-`## <data> · <tytuł>` → `### <Temat>` → `**Decision:**` / `**[ ] Task:**` /
-`**Open:**` → `_source:_`. Action pointy (`**[ ] Task:**`) też powinny nieść
-outcome + owner + deadline (albo `TBD`).
+Wpis na górze: `## <data> · <tytuł>` → `### <Temat>` → `**[ ] Task:**` /
+`**Decision:**` / `**Open:**` → `_source:_`. `**[ ] Task:**` niesie outcome +
+owner + deadline (💡 dla propozycji); `**Decision:**` tylko dla ustaleń bez
+akcji; luki idą do `**Open:**`.
 
 ## Checklista przed wysłaniem
-- [ ] Każdy action point ma outcome, ownera i deadline (lub jawne `TBD`).
-- [ ] Outcome jest konkretny i ma definicję sukcesu (nie "zajmę się").
-- [ ] Owner to jedna osoba, nie zespół "wszyscy".
-- [ ] Decyzje są oddzielone od kwestii otwartych.
-- [ ] Jest zaproszenie do pushbacku stakeholderów.
+- [ ] Każde ustalenie ma outcome z „po co”, jedną nazwaną osobę i datę (💡 =
+      propozycja, oznaczona jako taka).
+- [ ] Punkty zaczynają się od tego, co robimy.
+- [ ] Są ownerzy po stronie klienta tam, gdzie akcja jest po ich stronie.
+- [ ] Akcje przygotowawcze mają wcześniejszy milestone, gdzie to potrzebne.
+- [ ] Luki są pytaniami do konkretnych osób.
+- [ ] Zamknięcie taguje konkretne osoby i prosi o pushback.
